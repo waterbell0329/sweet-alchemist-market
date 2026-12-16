@@ -1,4 +1,4 @@
-import { GAME_DURATION_SEC, PHASE_AT, ROUND_SCHEDULE } from '../data/gameConfig';
+import { GAME_DURATION_SEC, PHASE_AT } from '../data/gameConfig';
 import { useGame } from '../store/gameStore';
 import { useT } from '../hooks/useT';
 import { SCHEDULE } from '../data/events';
@@ -37,18 +37,7 @@ export function TimelineBar() {
         )}
       </div>
       <div className="relative h-[64px]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)} aria-label={t('progress')}>
-        {/* close markers (top) */}
-        {ROUND_SCHEDULE.map((r) => (
-          <span
-            key={`c${r.round}`}
-            className="absolute top-0 -translate-x-1/2 font-pixel text-[11px] text-gold"
-            style={{ left: `${pct(r.close)}%` }}
-            title={`${t('markerClose')} R${r.round} · ${formatSec(r.close)}`}
-          >
-            ▼{r.round}
-          </span>
-        ))}
-        <div className="absolute inset-x-0 top-[18px] h-[26px] overflow-hidden border-[3px] border-black bg-black">
+        <div className="absolute inset-x-0 top-[16px] h-[32px] overflow-hidden border-[3px] border-black bg-black">
           {SEGMENTS.map((s) => (
             <span
               key={s.from}
@@ -57,22 +46,10 @@ export function TimelineBar() {
             />
           ))}
           <span className="absolute inset-y-0 left-0" style={{ width: `${done}%`, background: 'var(--accent)' }} />
-          {ROUND_SCHEDULE.map((r) => (
-            <span key={`l${r.round}`} className="absolute inset-y-0 w-[3px] bg-black" style={{ left: `${pct(r.close)}%` }} />
+          {[PHASE_AT.market, PHASE_AT.lastCall, PHASE_AT.closed].map((at) => (
+            <span key={at} className="absolute inset-y-0 w-[3px] bg-black" style={{ left: `${pct(at)}%` }} />
           ))}
-          <span className="absolute inset-y-0 w-[3px] bg-black" style={{ left: `${pct(PHASE_AT.lastCall)}%` }} />
         </div>
-        {/* draw markers (bottom) */}
-        {ROUND_SCHEDULE.map((r) => (
-          <span
-            key={`d${r.round}`}
-            className="absolute bottom-0 -translate-x-1/2 font-pixel text-[11px] text-mint"
-            style={{ left: `${pct(r.draw)}%` }}
-            title={`${t('markerDraw')} R${r.round} · ${formatSec(r.draw)}`}
-          >
-            ★{r.round}
-          </span>
-        ))}
       </div>
     </div>
   );

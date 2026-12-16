@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { GAME_DURATION_SEC, GRADES, PHASE_AT, ROUND_SCHEDULE, STARTER_PACKS, TUTORIAL_SLIDES } from '../data/gameConfig';
+import { GAME_DURATION_SEC, GRADES, PHASE_AT, STARTER_PACK, TUTORIAL_SLIDES } from '../data/gameConfig';
 import { BASE_PRICES, DESSERT_EMOJI, MATERIALS, PRICE_MODES, PRICE_MODE_ORDER, SPECIAL_ITEMS } from '../data/recipes';
 import { formatSec } from '../engine/timerEngine';
-import { OUTCOMES, formatPct } from '../data/investments';
 import { recipesForGrade } from '../engine/craftingRules';
-import { returnPerGold } from '../engine/investmentEngine';
 import { useGame } from '../store/gameStore';
 import { useT } from '../hooks/useT';
 import type { TKey } from '../i18n';
@@ -56,39 +54,8 @@ function Slide1() {
   );
 }
 
-function PackCard({ kind }: { kind: 'rich' | 'technician' }) {
-  const grade = useGame((s) => s.grade);
-  const p = STARTER_PACKS[kind];
-  const count = kind === 'rich' ? GRADES[grade].rich : GRADES[grade].technician;
-  const rich = kind === 'rich';
-  return (
-    <div className="flex flex-col gap-4 border-4 border-black p-6" style={{ background: rich ? '#3d300a' : '#123a2d', boxShadow: `0 0 0 4px ${rich ? '#FFD700' : '#10B981'}, 8px 8px 0 4px #000` }}>
-      <div className="flex items-center justify-between">
-        <Bi k={rich ? 'tut2_rich' : 'tut2_tech'} size="2xl" px={[42, 20]} weight={700} className={rich ? 'text-gold' : 'text-mint'} />
-        <span className="border-[3px] border-black bg-cream px-3 py-1 text-black">
-          <Bi k="tut2_people" p={{ count }} size="lg" px={[26, 14]} weight={700} inline />
-        </span>
-      </div>
-      <div className="flex items-center gap-4">
-        <CoinStack total={p.total} size={64} />
-        <Bi k="tut2_total" p={{ count: p.total }} size="xl" px={[32, 16]} weight={700} />
-      </div>
-      <div className="flex items-center gap-6 text-[26px]">
-        <span className="flex items-center gap-2">
-          <span aria-hidden>🃏</span>
-          <Bi k="tut2_materials" p={{ count: p.materials }} size="lg" px={[26, 14]} />
-        </span>
-        <span className="flex items-center gap-2">
-          <span aria-hidden>📜</span>
-          {p.recipes ? <Bi k="tut2_recipes" p={{ count: p.recipes }} size="lg" px={[26, 14]} /> : <Bi k="tut2_noRecipe" size="lg" px={[26, 14]} className="text-coral" />}
-        </span>
-      </div>
-      <Bi k={rich ? 'tut2_rich_desc' : 'tut2_tech_desc'} size="xl" px={[30, 17]} weight={600} />
-    </div>
-  );
-}
-
 function Slide2() {
+  const p = STARTER_PACK;
   return (
     <div className="flex h-full flex-col gap-8">
       <div className="flex items-center justify-center gap-16">
@@ -101,14 +68,35 @@ function Slide2() {
           <Bi k="tut2_gold" size="2xl" px={[44, 20]} weight={700} />
         </span>
       </div>
-      <div className="grid flex-1 grid-cols-[1fr_auto_1fr] items-center gap-6">
-        <PackCard kind="rich" />
-        <span className="font-pixel text-[54px] text-gold" aria-hidden>
-          ⇄
-        </span>
-        <PackCard kind="technician" />
+      <div
+        className="mx-auto flex w-[1200px] flex-1 flex-col justify-center gap-7 border-4 border-black p-8"
+        style={{ background: '#3d300a', boxShadow: '0 0 0 4px #FFD700, 8px 8px 0 4px #000' }}
+      >
+        <Bi k="tut2_samePack" size="2xl" px={[46, 22]} weight={700} className="items-center text-center text-gold" />
+        <div className="grid grid-cols-3 gap-6">
+          <div className="flex flex-col items-center gap-3 border-[3px] border-black bg-choco-3 p-5 text-center">
+            <span className="flex items-center gap-2">
+              <Coin kind="gold" size={64} />
+              <span className="font-pixel text-[28px]">+</span>
+              <Coin kind="silver" size={64} />
+            </span>
+            <Bi k="tut2_total" p={{ count: p.total }} size="xl" px={[34, 18]} weight={700} className="items-center" />
+          </div>
+          <div className="flex flex-col items-center gap-3 border-[3px] border-black bg-choco-3 p-5 text-center">
+            <span className="text-[64px] leading-none" aria-hidden>
+              🃏
+            </span>
+            <Bi k="tut2_materialRandom" p={{ count: p.materials }} size="xl" px={[32, 17]} weight={700} className="items-center" />
+          </div>
+          <div className="flex flex-col items-center gap-3 border-[3px] border-black bg-choco-3 p-5 text-center">
+            <span className="text-[64px] leading-none" aria-hidden>
+              📜
+            </span>
+            <Bi k="tut2_noRecipe" size="xl" px={[32, 17]} weight={700} className="items-center text-coral" />
+          </div>
+        </div>
+        <Bi k="tut2_recipeShop" size="xl" px={[34, 18]} weight={700} className="items-center text-center text-mint" />
       </div>
-      <Bi k="tut2_tradeoff" size="2xl" px={[38, 20]} weight={700} className="items-center text-center text-gold" />
     </div>
   );
 }
@@ -117,20 +105,19 @@ function Slide3() {
   const zones = [
     { k: 'zone_mission', d: 'zone_mission_desc', e: '🎯', c: '#10B981' },
     { k: 'zone_shop', d: 'zone_shop_desc', e: '⚗️', c: '#E8954A' },
-    { k: 'zone_bank', d: 'zone_bank_desc', e: '🏦', c: '#FFD700' },
     { k: 'zone_trade', d: 'zone_trade_desc', e: '🤝', c: '#E2E8F0' },
   ] as const;
   return (
     <div className="flex h-full flex-col gap-6">
-      <div className="grid flex-1 grid-cols-2 gap-6">
+      <div className="grid flex-1 grid-cols-3 gap-6">
         {zones.map((z) => (
-          <div key={z.k} className="flex items-center gap-6 border-4 border-black bg-choco p-6" style={{ boxShadow: `0 0 0 4px ${z.c}, 8px 8px 0 4px #000` }}>
+          <div key={z.k} className="flex flex-col items-center justify-center gap-6 border-4 border-black bg-choco p-6 text-center" style={{ boxShadow: `0 0 0 4px ${z.c}, 8px 8px 0 4px #000` }}>
             <div className="slot slot-dark h-[130px] w-[130px] flex-none text-[76px]" aria-hidden>
               {z.e}
             </div>
-            <div>
-              <Bi k={z.k as TKey} size="2xl" px={[44, 22]} weight={700} />
-              <Bi k={z.d as TKey} size="xl" px={[28, 17]} weight={500} className="mt-2 text-cream/85" />
+            <div className="flex flex-col items-center">
+              <Bi k={z.k as TKey} size="2xl" px={[44, 22]} weight={700} className="items-center" />
+              <Bi k={z.d as TKey} size="xl" px={[28, 17]} weight={500} className="mt-2 items-center text-cream/85" />
             </div>
           </div>
         ))}
@@ -163,44 +150,6 @@ function Slide4() {
         ))}
       </div>
       <Bi k="tier2Need" p={{ grade, count: GRADES[grade].tier2Need }} size="lg" px={[26, 16]} weight={700} inline className="text-center text-caramel" />
-    </div>
-  );
-}
-
-function Slide5() {
-  const facts = ['tut5_b1', 'tut5_b2', 'tut5_b3', 'tut5_b4'] as TKey[];
-  return (
-    <div className="grid h-full grid-cols-[560px_1fr] items-center gap-10">
-      <ul className="flex flex-col gap-4">
-        {facts.map((k, i) => (
-          <li key={k} className="flex items-center gap-4 border-4 border-black bg-choco px-5 py-4" style={{ boxShadow: '5px 5px 0 #000' }}>
-            <span className="text-[38px]" aria-hidden>
-              {['5️⃣', '🟡', '⚖️', '🎰'][i]}
-            </span>
-            <Bi k={k} size="xl" px={[30, 17]} weight={600} />
-          </li>
-        ))}
-      </ul>
-      <div className="grid grid-cols-5 gap-4">
-        {OUTCOMES.map((o) => {
-          const color = o.tone === 'danger' ? '#F43F5E' : o.tone === 'success' ? '#10B981' : '#FFD700';
-          return (
-            <div key={o.id} className="flex flex-col items-center gap-3 border-4 border-black bg-choco px-2 py-6 text-center" style={{ boxShadow: `0 0 0 4px ${color}, 6px 6px 0 4px #000` }}>
-              <span className="text-[64px]" aria-hidden>
-                {o.emoji}
-              </span>
-              <Bi k={`out_${o.id}` as TKey} size="lg" px={[26, 15]} weight={700} className="items-center" />
-              <span className="font-pixel text-[30px]" style={{ color }}>
-                {formatPct(o.returnPct)}
-              </span>
-              <span className="border-[3px] border-black bg-cream px-2 py-1 font-pixel text-[20px] text-black">{o.probability}%</span>
-              <span className="flex items-center gap-1 font-pixel text-[16px]">
-                <Coin kind="gold" size={26} label={false} /> → {returnPerGold(o.id)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -274,7 +223,6 @@ function SlideShop() {
               </div>
             ))}
           </div>
-          <Bi k="tutS_news" size="xl" px={[30, 17]} weight={600} />
         </Card>
       </div>
       <div className="flex flex-col gap-6">
@@ -354,55 +302,11 @@ function SlideEatOrSave() {
   );
 }
 
-function SlideRounds() {
-  const { t } = useT();
-  return (
-    <div className="grid h-full grid-cols-[1fr_640px] gap-8">
-      <Card ring="#FFD700" className="flex flex-col justify-center p-6">
-        <table className="w-full border-collapse text-center">
-          <thead>
-            <tr className="text-[24px] text-gold">
-              <th className="pb-3 font-bold">{t('tutR_colRound')}</th>
-              <th className="pb-3 font-bold">{t('tutR_colOpen')}</th>
-              <th className="pb-3 font-bold">{t('tutR_colDraw')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ROUND_SCHEDULE.map((r) => (
-              <tr key={r.round} className="border-t-[3px] border-black/60">
-                <td className="py-4 font-pixel text-[30px] text-gold">R{r.round}</td>
-                <td className="py-4 font-pixel text-[28px]">
-                  {formatSec(r.openFrom)}<span className="mx-2 font-sans" aria-hidden>→</span>{formatSec(r.close)}
-                </td>
-                <td className="py-4">
-                  <span className="border-[3px] border-black bg-gold px-3 py-1 font-pixel text-[28px] text-black">{formatSec(r.draw)}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
-      <ol className="flex flex-col justify-center gap-5">
-        {(['tutR_how1', 'tutR_how2', 'tutR_how3'] as TKey[]).map((k, i) => (
-          <li key={k} className="flex items-center gap-5 border-4 border-black bg-choco px-5 py-5" style={{ boxShadow: '5px 5px 0 #000' }}>
-            <span className="font-pixel text-[28px] text-gold">{i + 1}</span>
-            <span className="text-[52px]" aria-hidden>
-              {['🏦', '🎰', '💰'][i]}
-            </span>
-            <Bi k={k} size="xl" px={[30, 17]} weight={600} className="min-w-0" />
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 /** Last slide: what the closing notice says will happen, then the four awards (names only). */
 function SlideClosing() {
   const steps = ['notice_closed_b1', 'notice_closed_b2', 'notice_closed_b3', 'notice_closed_b4'] as TKey[];
   const awards = [
     { k: 'aw_master', e: '👑' },
-    { k: 'aw_investor', e: '📈' },
     { k: 'aw_merchant', e: '🛒' },
     { k: 'aw_negotiator', e: '🤝' },
   ] as const;
@@ -421,9 +325,9 @@ function SlideClosing() {
       </Card>
       <Card ring="#FFD700" className="flex flex-col justify-center gap-5 p-6">
         <Bi k="tutA_awards" size="2xl" px={[44, 22]} weight={700} className="text-gold" />
-        <div className="grid grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-4">
           {awards.map((a) => (
-            <div key={a.k} className="flex flex-col items-center gap-3 border-[3px] border-black bg-choco-3 px-3 py-6 text-center">
+            <div key={a.k} className="flex items-center justify-center gap-5 border-[3px] border-black bg-choco-3 px-4 py-4 text-center">
               <span className="text-[72px] leading-none" aria-hidden>
                 {a.e}
               </span>
@@ -436,8 +340,8 @@ function SlideClosing() {
   );
 }
 
-// Read-aloud order: goal → time → money → room → shop → making → eat/save → bank → schedule → closing & awards.
-const SLIDES = [Slide1, SlideFlow, Slide2, Slide3, SlideShop, Slide4, SlideEatOrSave, Slide5, SlideRounds, SlideClosing];
+// Read-aloud order: goal → time → starter pack → room → shop → making → eat/save → closing & awards.
+const SLIDES = [Slide1, SlideFlow, Slide2, Slide3, SlideShop, Slide4, SlideEatOrSave, SlideClosing];
 const TITLES: TKey[] = [
   'tut1_title',
   'tutF_title',
@@ -446,8 +350,6 @@ const TITLES: TKey[] = [
   'tutS_title',
   'tut4_title',
   'tutE_title',
-  'tut5_title',
-  'tutR_title',
   'tutA_title',
 ];
 

@@ -3,19 +3,13 @@ import { useAudioUnlock } from './hooks/useAudio';
 import { useGameClock } from './hooks/useGameClock';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useStageScale } from './hooks/useStageScale';
-import { isTaskNotice, useGame } from './store/gameStore';
-import { useAutoFollow } from './hooks/useAutoFollow';
-import { TaskStrip } from './components/TaskStrip';
+import { useGame } from './store/gameStore';
 import { AwardsScreen } from './components/AwardsScreen';
 import { SideNav } from './components/SideNav';
-import { GachaStage } from './components/GachaStage';
 import { CraftingTree } from './components/CraftingTree';
 import { EventTicker } from './components/EventTicker';
-import { GachaResultModal } from './components/GachaResultModal';
 import { Header } from './components/Header';
-import { InvestmentPanel } from './components/InvestmentPanel';
 import { MarketPanel } from './components/MarketPanel';
-import { NewsMenu } from './components/NewsMenu';
 import { NoticeHost } from './components/NoticeHost';
 import { ConfirmDialog, ShortcutsDialog, ToastHost } from './components/Overlays';
 import { TutorialModal } from './components/TutorialModal';
@@ -23,18 +17,15 @@ import { TutorialModal } from './components/TutorialModal';
 export default function App() {
   useGameClock();
   useKeyboardShortcuts();
-  useAutoFollow();
   const audio = useAudioUnlock();
   const scale = useStageScale();
   const sec = useGame((s) => s.sec);
   const view = useGame((s) => s.view);
   const lang = useGame((s) => s.lang);
   const screen = useGame((s) => s.screen);
-  const hasTask = useGame((s) => s.notices.some((n) => isTaskNotice(n) && n.skipped));
   const uiScale = useGame((s) => s.uiScale);
-  const gachaStage = useGame((s) => s.gachaStage);
   const z = contentZoom(screen, uiScale);
-  const mainH = 1080 - LAYOUT.top - (hasTask ? LAYOUT.bottomWithTask : LAYOUT.bottom);
+  const mainH = 1080 - LAYOUT.top - LAYOUT.bottom;
   const phase = phaseFromRemainingSec(sec);
 
   return (
@@ -48,20 +39,16 @@ export default function App() {
             <main className="absolute overflow-hidden" style={{ left: LAYOUT.mainLeft, top: LAYOUT.top, width: LAYOUT.mainW, height: mainH }}>
               {/* Lay out at a smaller logical size, then scale up: everything grows together and still fits. */}
               <div style={{ width: LAYOUT.mainW / z, height: mainH / z, transform: `scale(${z})`, transformOrigin: '0 0' }}>
-                {gachaStage ? null : screen === 'market' ? <MarketPanel /> : screen === 'craft' ? <CraftingTree w={LAYOUT.mainW / z} h={mainH / z} /> : <InvestmentPanel />}
+                {screen === 'market' ? <MarketPanel /> : <CraftingTree w={LAYOUT.mainW / z} h={mainH / z} />}
               </div>
             </main>
+            <EventTicker />
           </>
         ) : (
           <AwardsScreen />
         )}
-        {view === 'dashboard' && <EventTicker />}
-        {view === 'dashboard' && <TaskStrip />}
-        {view === 'dashboard' && <GachaStage />}
         <TutorialModal />
-        <NewsMenu />
         <NoticeHost />
-        <GachaResultModal />
         <ShortcutsDialog />
         <ConfirmDialog />
         <ToastHost />

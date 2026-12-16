@@ -9,7 +9,7 @@ const MODE_KEY: Record<PriceMode, TKey> = { sale: 'modeSale', normal: 'modeNorma
 
 export function PriceTag({ info, trend, big = true }: { info: PriceInfo; trend: Trend; big?: boolean }) {
   const { t } = useT();
-  const color = info.source === 'news' ? (trend === 'up' ? 'text-coral' : 'text-mint') : info.price > 2 && trend === 'up' ? 'text-coral' : info.price < 2 ? 'text-mint' : 'text-cream';
+  const color = info.price > 2 && trend === 'up' ? 'text-coral' : info.price < 2 ? 'text-mint' : 'text-cream';
   return (
     <div className="flex items-center justify-end gap-2">
       {trend && (
@@ -68,9 +68,7 @@ export function MaterialPriceRow({ id, emoji, info, trend, mode }: { id: ShopIte
       </div>
       <div className="flex flex-col items-end gap-1">
         <PriceTag info={info} trend={trend} />
-        {info.source === 'news' ? (
-          <span className="border-2 border-black bg-gold px-[6px] text-[13px] font-semibold text-black">📰 {t('badgeNews')}</span>
-        ) : mode !== 'normal' ? (
+        {mode !== 'normal' ? (
           <span className={`border-2 border-black px-[6px] text-[13px] font-semibold ${mode === 'sale' ? 'bg-mint text-black' : 'bg-coral text-cream'}`}>
             {t(MODE_KEY[mode])}
           </span>

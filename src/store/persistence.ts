@@ -1,14 +1,11 @@
 // Versioned, validated localStorage persistence. Any corrupt field falls back to its
 // default instead of crashing the app.
-import { GAME_DURATION_MS, GRADES, ROUND_COUNT, STATE_SCHEMA_VERSION, STORAGE_KEY, TUTORIAL_SLIDES, UI_SCALES, type Grade } from '../data/gameConfig';
-import { NEWS_BY_ID, type NewsId } from '../data/events';
-import { OUTCOME_BY_ID, type OutcomeId } from '../data/investments';
+import { GAME_DURATION_MS, STATE_SCHEMA_VERSION, STORAGE_KEY, TUTORIAL_SLIDES, UI_SCALES, type Grade } from '../data/gameConfig';
 import { MATERIAL_IDS, PRICE_MODES, SHOP_ITEM_IDS, type PriceMode, type ShopItemId } from '../data/recipes';
-import { createRoundProgress, type RoundProgress } from '../engine/investmentEngine';
-import { defaultManualPrices, type ActiveNews, type ManualPrices, type Trend } from '../engine/marketEngine';
+import { defaultManualPrices, type ManualPrices, type Trend } from '../engine/marketEngine';
 import { clampRemaining, createTimer, type TimerState } from '../engine/timerEngine';
 import type { LangMode } from '../i18n';
-import { AWARD_IDS, type AwardId, type DrawRecord, type LogEntry, type Notice, type PersistedGame } from './types';
+import { AWARD_IDS, type AwardId, type LogEntry, type Notice, type PersistedGame } from './types';
 
 export function defaultGame(keep?: Partial<Pick<PersistedGame, 'lang' | 'grade' | 'muted' | 'uiScale'>>): PersistedGame {
   return {
@@ -23,17 +20,10 @@ export function defaultGame(keep?: Partial<Pick<PersistedGame, 'lang' | 'grade' 
     executed: [],
     notices: [],
     manualPrices: defaultManualPrices(),
-    activeNews: [],
-    newsSeq: 0,
     priceMemory: {} as Record<ShopItemId, number>,
     trends: {} as Record<ShopItemId, Trend>,
-    rounds: Array.from({ length: ROUND_COUNT }, createRoundProgress),
-    draws: [],
-    spinState: { status: 'idle', recordId: null, review: false },
-    selectedRound: null,
-    gachaInput: { student: 1, gold: 1 },
     tutorial: { open: true, slide: 0 },
-    awards: { master: '', investor: '', merchant: '', negotiator: '' },
+    awards: { master: '', merchant: '', negotiator: '' },
     awardsRevealed: [],
     view: 'dashboard',
     presentation: false,
@@ -54,8 +44,6 @@ const arr = <T>(v: unknown, check: (x: unknown) => x is T, max = 2000): T[] =>
   Array.isArray(v) ? (v.filter(check) as T[]).slice(-max) : [];
 
 const SEC_MAX = GAME_DURATION_MS / 1000;
-const newsIds = Object.keys(NEWS_BY_ID) as NewsId[];
-const outcomeIds = Object.keys(OUTCOME_BY_ID) as OutcomeId[];
 
 function vTimer(v: unknown): TimerState {
   if (!isObj(v) || !isBool(v.running) || !isNum(v.anchorRemainingMs)) return createTimer();
@@ -63,40 +51,12 @@ function vTimer(v: unknown): TimerState {
   return { running: v.running && anchorWallMs !== null, anchorWallMs, anchorRemainingMs: clampRemaining(v.anchorRemainingMs) };
 }
 
+// Saves from the earlier version may still hold investment/news notices and log lines: they are dropped here.
 const isNotice = (v: unknown): v is Notice =>
-  isObj(v) && isStr(v.uid) && oneOf(v.kind, ['phase', 'roundClose', 'roundDraw', 'news'] as const) && isNum(v.atSec) &&
-  (v.kind !== 'news' || oneOf(v.newsId, newsIds)) &&
-  ((v.kind !== 'roundClose' && v.kind !== 'roundDraw') || intIn(v.round, 1, ROUND_COUNT)) &&
-  (v.kind !== 'phase' || oneOf(v.phase, ['market', 'lastCall', 'closed', 'end'] as const));
+  isObj(v) && isStr(v.uid) && v.kind === 'phase' && isNum(v.atSec) && isBool(v.skipped) &&
+  oneOf(v.phase, ['market', 'lastCall', 'closed', 'end'] as const);
 
-const isActiveNews = (v: unknown): v is ActiveNews =>
-  isObj(v) && isStr(v.uid) && oneOf(v.newsId, newsIds) && isNum(v.seq) && isNum(v.activatedAtSec) &&
-  (v.expiresAtSec === null || isNum(v.expiresAtSec));
-
-const isDraw = (v: unknown): v is DrawRecord =>
-  isObj(v) && isStr(v.uid) && intIn(v.round, 1, ROUND_COUNT) && oneOf(v.mode, ['index', 'individual'] as const) &&
-  (v.studentNumber === null || intIn(v.studentNumber, 1, 99)) && intIn(v.investmentGold, 1, 1000) &&
-  oneOf(v.outcomeId, outcomeIds) && intIn(v.roll, 0, 99) && isNum(v.payoutCoins) && isNum(v.timestamp) && isNum(v.atSec) &&
-  isBool(v.voided);
-
-const isLog = (v: unknown): v is LogEntry =>
-  isObj(v) && isStr(v.uid) && isNum(v.atSec) &&
-  ((v.kind === 'event' && isStr(v.eventId)) || (v.kind === 'draw' && isStr(v.recordId)) ||
-    (oneOf(v.kind, ['news', 'newsEnd', 'newsCancel'] as const) && oneOf(v.newsId, newsIds)));
-
-function vRound(v: unknown): RoundProgress {
-  const d = createRoundProgress();
-  if (!isObj(v)) return d;
-  const individual: Record<string, string> = {};
-  if (isObj(v.individual)) for (const [k, val] of Object.entries(v.individual)) if (isStr(val) && /^\d+$/.test(k)) individual[k] = val;
-  return {
-    mode: oneOf(v.mode, ['index', 'individual'] as const) ? v.mode : d.mode,
-    confirmedClosed: isBool(v.confirmedClosed) ? v.confirmedClosed : false,
-    completed: isBool(v.completed) ? v.completed : false,
-    indexRecordId: isStr(v.indexRecordId) ? v.indexRecordId : null,
-    individual,
-  };
-}
+const isLog = (v: unknown): v is LogEntry => isObj(v) && isStr(v.uid) && isNum(v.atSec) && v.kind === 'event' && isStr(v.eventId);
 
 function vManual(v: unknown): ManualPrices {
   const d = defaultManualPrices();
@@ -110,21 +70,12 @@ export function sanitize(raw: unknown): PersistedGame {
   if (!isObj(raw) || raw.schema !== STATE_SCHEMA_VERSION) throw new Error('incompatible save');
   const d = defaultGame();
   const grade: Grade = oneOf(raw.grade, [4, 6] as const) ? raw.grade : d.grade;
-  const rounds = Array.isArray(raw.rounds) ? raw.rounds.slice(0, ROUND_COUNT).map(vRound) : d.rounds;
-  while (rounds.length < ROUND_COUNT) rounds.push(createRoundProgress());
   const awards = { ...d.awards };
   if (isObj(raw.awards)) for (const a of AWARD_IDS) if (isStr(raw.awards[a])) awards[a] = (raw.awards[a] as string).slice(0, 40);
   const memory = {} as Record<ShopItemId, number>;
   const trends = {} as Record<ShopItemId, Trend>;
   if (isObj(raw.priceMemory)) for (const id of SHOP_ITEM_IDS) if (isNum(raw.priceMemory[id])) memory[id] = raw.priceMemory[id] as number;
   if (isObj(raw.trends)) for (const id of SHOP_ITEM_IDS) if (oneOf(raw.trends[id], ['up', 'down'] as const)) trends[id] = raw.trends[id] as Trend;
-  const rs = raw.spinState;
-  const spinState = isObj(rs) && oneOf(rs.status, ['idle', 'spinning', 'revealed'] as const)
-    ? { status: rs.status, recordId: isStr(rs.recordId) ? rs.recordId : null, review: isBool(rs.review) ? rs.review : false }
-    : { ...d.spinState };
-  const draws = arr(raw.draws, isDraw);
-  if (spinState.status !== 'idle' && !draws.some((r) => r.uid === spinState.recordId)) Object.assign(spinState, d.spinState);
-  const gi = isObj(raw.gachaInput) ? raw.gachaInput : {};
   return {
     schema: STATE_SCHEMA_VERSION,
     savedAt: isNum(raw.savedAt) ? raw.savedAt : 0,
@@ -137,18 +88,8 @@ export function sanitize(raw: unknown): PersistedGame {
     executed: arr(raw.executed, isStr, 200),
     notices: arr(raw.notices, isNotice, 100),
     manualPrices: vManual(raw.manualPrices),
-    activeNews: arr(raw.activeNews, isActiveNews, 20),
-    newsSeq: isNum(raw.newsSeq) ? raw.newsSeq : 0,
     priceMemory: memory,
     trends,
-    rounds,
-    draws,
-    spinState,
-    selectedRound: intIn(raw.selectedRound, 1, ROUND_COUNT) ? raw.selectedRound : null,
-    gachaInput: {
-      student: intIn(gi.student, 1, GRADES[grade].students) ? gi.student : 1,
-      gold: intIn(gi.gold, 1, 1000) ? gi.gold : 1,
-    },
     tutorial: isObj(raw.tutorial) && isBool(raw.tutorial.open) && intIn(raw.tutorial.slide, 0, TUTORIAL_SLIDES - 1)
       ? { open: raw.tutorial.open, slide: raw.tutorial.slide }
       : d.tutorial,
