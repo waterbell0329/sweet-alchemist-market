@@ -144,7 +144,7 @@ function Slide4() {
       <Bi k="recipeUnlimited" size="xl" px={[30, 18]} weight={600} className="items-center text-center text-mint" />
       <div className="grid flex-1 grid-cols-2 content-center gap-5">
         {recipes.map((r) => (
-          <div key={r.id} className={r.tier === 3 ? 'col-span-2 mx-auto w-[900px]' : ''}>
+          <div key={r.id} className={r.tier === 3 ? 'col-span-2 mx-auto w-[1100px]' : ''}>
             <RecipeCard recipe={r} slot={70} />
           </div>
         ))}
@@ -252,7 +252,7 @@ function SlideShop() {
   );
 }
 
-function TierStep({ emoji, qty, tier, reward, bg }: { emoji: string; qty?: number; tier: 1 | 2 | 3; reward: TKey; bg: string }) {
+function TierStep({ emoji, qty, tier, reward, bg }: { emoji: string; qty?: number; tier: 1 | 2 | 3; reward?: TKey; bg: string }) {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       <div className="slot h-[96px] w-[96px] text-[52px]" style={{ background: bg }}>
@@ -260,7 +260,7 @@ function TierStep({ emoji, qty, tier, reward, bg }: { emoji: string; qty?: numbe
         {qty && <span className="qty-badge">×{qty}</span>}
       </div>
       <Bi k={`tier${tier}` as TKey} size="lg" px={[24, 14]} weight={700} className="items-center" />
-      <Bi k={reward} size="md" px={[22, 14]} weight={600} className="items-center text-gold" />
+      {reward && <Bi k={reward} size="md" px={[22, 14]} weight={600} className="items-center text-gold" />}
     </div>
   );
 }
@@ -287,11 +287,11 @@ function SlideEatOrSave() {
         <Card ring="#10B981" className="flex flex-col items-center justify-center gap-4 p-5 text-center">
           <Bi k="tutE_save" size="3xl" px={[44, 22]} weight={700} className="items-center text-mint" />
           <div className="flex items-center gap-5">
-            <TierStep emoji={DESSERT_EMOJI.milkChoco} qty={need} tier={1} reward="reward_mini" bg="#3B2819" />
+            <TierStep emoji={MATERIALS[0].emoji} qty={need} tier={1} bg="#3B2819" />
             {arrow}
-            <TierStep emoji={DESSERT_EMOJI.bigChocoBar} tier={2} reward="reward_medium" bg="#E8954A" />
+            <TierStep emoji={DESSERT_EMOJI.boluMini} tier={2} bg="#E8954A" />
             {arrow}
-            <TierStep emoji={DESSERT_EMOJI.royalCake} tier={3} reward="reward_royal" bg="#FFD700" />
+            <TierStep emoji={DESSERT_EMOJI.kueSpesial} tier={3} bg="#FFD700" />
           </div>
           <Bi k="tier2Need" p={{ grade, count: need }} size="lg" px={[26, 15]} weight={700} className="items-center text-caramel" />
           <Bi k="tutE_royal" size="lg" px={[26, 15]} weight={600} className="items-center" />

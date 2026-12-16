@@ -13,15 +13,13 @@ const TIER_STYLE = {
   3: { border: '#FFD700', bg: '#3d300a', text: 'text-gold' },
 } as const;
 
-function Slot({ emoji, qty, size, kind = 'plain', label }: { emoji: string; qty?: number; size: number; kind?: 'plain' | 'recipe' | 'legendary' | 'result'; label: string }) {
+function Slot({ emoji, qty, size, kind = 'plain', label }: { emoji: string; qty?: number; size: number; kind?: 'plain' | 'recipe' | 'result'; label: string }) {
   const style =
     kind === 'recipe'
       ? { background: '#f3e3b5' }
-      : kind === 'legendary'
-        ? { background: '#FFD700' }
-        : kind === 'result'
+      : kind === 'result'
           ? { background: '#5a3d22' }
-          : undefined;
+        : undefined;
   return (
     <div className={`slot flex-none ${kind === 'result' ? 'slot-dark' : ''}`} style={{ width: size, height: size, fontSize: size * 0.52, ...style }} role="img" aria-label={label}>
       <span aria-hidden>{emoji}</span>
@@ -38,11 +36,10 @@ const Op = ({ c }: { c: string }) => (
 
 export function RecipeCard({ recipe, slot = 58, compact, captionLines = 2 }: { recipe: ResolvedRecipe; slot?: number; compact?: boolean; captionLines?: 1 | 2 }) {
   const st = TIER_STYLE[recipe.tier];
-  const legendary = recipe.recipeCard === 'legendary';
   const caption = (lang: 'id' | 'ko') =>
     [
       ...recipe.ingredients.map((i) => `${translate(lang, ingKey(i))}${i.qty > 1 ? ` ×${i.qty}` : ''}`),
-      translate(lang, legendary ? 'legendaryRecipe' : 'recipe'),
+      translate(lang, 'recipe'),
     ].join(' + ');
   const { lang } = useT();
 
@@ -59,7 +56,7 @@ export function RecipeCard({ recipe, slot = 58, compact, captionLines = 2 }: { r
           </span>
         ))}
         <Op c="+" />
-        <Slot emoji="📜" size={slot} kind={legendary ? 'legendary' : 'recipe'} label={translate('id', legendary ? 'legendaryRecipe' : 'recipe')} />
+        <Slot emoji="📜" size={slot} kind="recipe" label={translate('id', 'recipe')} />
         <Op c="→" />
         <div className="relative">
           {recipe.tier === 3 && (

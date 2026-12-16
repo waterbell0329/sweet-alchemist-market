@@ -135,7 +135,7 @@ describe('game store — persistence', () => {
     const a = createGameStore({ clock, storage, autoSave: true, playSounds: false }) as GameStore;
     a.getState().setLang('id');
     a.getState().setGrade(6);
-    a.getState().setPriceMode('keju', 'shortage');
+    a.getState().setPriceMode('mentega', 'shortage');
     a.getState().start();
     run(a, 125);
     a.flush!();
@@ -146,7 +146,7 @@ describe('game store — persistence', () => {
     expect(s.sec).toBe(4500 - 125);
     expect(s.lang).toBe('id');
     expect(s.grade).toBe(6);
-    expect(s.manualPrices.keju).toBe('shortage');
+    expect(s.manualPrices.mentega).toBe('shortage');
     expect(s.toasts[0].key).toBe('toastRestored');
   });
 

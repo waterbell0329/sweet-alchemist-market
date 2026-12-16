@@ -3,26 +3,25 @@ import { RECIPE_RULES, recipesForGrade, tier2Need } from '../engine/craftingRule
 import { COINS, GRADES, STARTER_PACK } from '../data/gameConfig';
 
 describe('crafting rules', () => {
-  it('tier 2 needs 2 mini snacks in grade 4 and 3 in grade 6', () => {
-    expect(tier2Need(4)).toBe(2);
-    expect(tier2Need(6)).toBe(3);
+  it('tier 2 snacks need 1 card per material in grade 4 and 2 in grade 6', () => {
+    expect(tier2Need(4)).toBe(1);
+    expect(tier2Need(6)).toBe(2);
+    const pairs = { boluMini: ['tepung', 'telur'], waferKrim: ['susu', 'gula'], cokelatBatang: ['kakao', 'susu'], biskuitMentega: ['mentega', 'tepung'] };
     for (const g of [4, 6] as const) {
-      const r = recipesForGrade(g);
-      const bar = r.find((x) => x.id === 'bigChocoBar')!;
-      const box = r.find((x) => x.id === 'cookieBox')!;
-      expect(bar.ingredients).toEqual([{ kind: 'dessert', id: 'milkChoco', qty: g === 4 ? 2 : 3 }, { kind: 'material', id: 'susu', qty: 1 }]);
-      expect(box.ingredients).toEqual([{ kind: 'dessert', id: 'butterCookie', qty: g === 4 ? 2 : 3 }, { kind: 'material', id: 'kakao', qty: 2 }]);
+      const t2 = recipesForGrade(g).filter((x) => x.tier === 2);
+      expect(t2.map((r) => r.id)).toEqual(Object.keys(pairs));
+      for (const r of t2) {
+        expect(r.ingredients).toEqual(pairs[r.id as keyof typeof pairs].map((id) => ({ kind: 'material', id, qty: g === 4 ? 1 : 2 })));
+      }
     }
   });
 
-  it('tier 3 needs both tier 2 desserts, 2 cheese and the legendary recipe', () => {
-    const cake = recipesForGrade(4).find((x) => x.tier === 3)!;
-    expect(cake.recipeCard).toBe('legendary');
-    expect(cake.ingredients).toEqual([
-      { kind: 'dessert', id: 'bigChocoBar', qty: 1 },
-      { kind: 'dessert', id: 'cookieBox', qty: 1 },
-      { kind: 'material', id: 'keju', qty: 2 },
-    ]);
+  it('tier 3 special cake needs one of each tier 2 snack in both grades', () => {
+    for (const g of [4, 6] as const) {
+      const cake = recipesForGrade(g).find((x) => x.tier === 3)!;
+      expect(cake.id).toBe('kueSpesial');
+      expect(cake.ingredients).toEqual(['boluMini', 'waferKrim', 'cokelatBatang', 'biskuitMentega'].map((id) => ({ kind: 'dessert', id, qty: 1 })));
+    }
   });
 
   it('recipes are unlimited and not consumed', () => {

@@ -24,7 +24,7 @@ describe('i18n', () => {
   it('interpolates numbers into whole sentences', () => {
     expect(translate('ko', 'openRoundLine', { round: 2, time: '04:12' })).toBe('2차 모집 중 · 마감까지 04:12');
     expect(translate('id', 'openRoundLine', { round: 2, time: '04:12' })).toBe('Ronde 2 dibuka · tutup dalam 04:12');
-    expect(translate('id', 'tier2Need', { grade: 6, count: 3 })).toBe('Kelas 6: perlu 3 camilan mini');
+    expect(translate('id', 'tier2Need', { grade: 6, count: 2 })).toBe('Kelas 6: 2 kartu tiap bahan');
   });
 
   it('selects plural forms by count', () => {

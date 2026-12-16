@@ -35,7 +35,7 @@ src/
 1. **타이머**: `{running, anchorWallMs, anchorRemainingMs}` 앵커 방식(드리프트 없음). 표시 초는 ceil. 범위 0~4500 클램프.
 2. **이벤트 스케줄러**: 일정은 단계 4개(65:00 마켓 오픈, 15:00 마지막 교환, 10:00 마감, 00:00 종료)뿐. `findCrossedEvents(prevSec, curSec, executed)`는 하강 교차만 발동. 실행 ID 저장, 재발동 없음. 점프로 건너뛴 순간은 `skipped: true`로 notice 큐에 쌓임.
 3. **notice 큐**: NoticeHost는 큐 맨 앞 하나만 표시. [나중에]는 `snoozedNotice` 사용.
-4. **가격**: 수동 설정(sale 1 / normal 2 / shortage 4, 기본 재료 5종만) > 기본가. 변화 방향은 `computeTrends`로 ▲▼ 표시.
+4. **가격**: 수동 설정(sale 1 / normal 2 / shortage 4, 기본 재료 6종만) > 기본가. 변화 방향은 `computeTrends`로 ▲▼ 표시.
 5. **복원 규칙**: 새로고침 시 항상 일시정지, savedAt 시점의 남은 시간으로 복귀(지나간 시간 진행 안 함). 저장 키 `sweet-alchemist-market:v1`, 타이머 동작 중 1초 단위 저장. 이전 버전 저장(투자·뉴스 필드)은 `sanitize`가 그 부분만 버리고 읽음.
 6. **화면**: 1920×1080 `.stage`를 transform scale로 맞춤. 모달은 top 196px 아래(타이머 항상 보이게).
 7. **화면 구성**: 왼쪽 세로 메뉴 `SideNav`(시세/제작, 키 1·2, `screen` 상태는 비저장) + 그 오른쪽에 한 화면만 표시. 크기는 `LAYOUT`(gameConfig) 상수.

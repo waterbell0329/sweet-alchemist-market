@@ -32,7 +32,7 @@ export function MarketPanel() {
           {MATERIALS.map((m) => (
             <MaterialPriceRow key={m.id} id={m.id} emoji={m.emoji} info={prices[m.id]} trend={trends[m.id] ?? null} mode={manual[m.id]} />
           ))}
-          <div className="grid grid-cols-2 content-center gap-3 bg-choco p-3">
+          <div className="col-span-2 grid grid-cols-2 content-center gap-3 bg-choco p-3">
           {SPECIAL_ITEMS.map((it) => (
             <div key={it.id} className="flex items-center gap-2 border-[3px] border-black bg-choco-3 p-2">
               <div className="slot slot-dark h-[52px] w-[52px] flex-none text-[28px]" aria-hidden>

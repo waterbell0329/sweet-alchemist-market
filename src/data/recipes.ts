@@ -1,14 +1,16 @@
-export type MaterialId = 'susu' | 'kakao' | 'tepung' | 'gula' | 'keju';
+export type MaterialId = 'tepung' | 'telur' | 'susu' | 'gula' | 'mentega' | 'kakao';
 export type ShopItemId = MaterialId | 'bundle' | 'recipeGacha';
-export type DessertId = 'milkChoco' | 'butterCookie' | 'bigChocoBar' | 'cookieBox' | 'royalCake';
+export type DessertId = 'boluMini' | 'waferKrim' | 'cokelatBatang' | 'biskuitMentega' | 'kueSpesial';
 export type PriceMode = 'sale' | 'normal' | 'shortage';
 
+// Recipe set v3 (2026-12-16): 6 material cards (Tier 1) → 4 real snacks (Tier 2) → special cake (Tier 3).
 export const MATERIALS: { id: MaterialId; emoji: string }[] = [
-  { id: 'susu', emoji: '🥛' },
-  { id: 'kakao', emoji: '🍫' },
   { id: 'tepung', emoji: '🌾' },
+  { id: 'telur', emoji: '🥚' },
+  { id: 'susu', emoji: '🥛' },
   { id: 'gula', emoji: '🧊' },
-  { id: 'keju', emoji: '🧀' },
+  { id: 'mentega', emoji: '🧈' },
+  { id: 'kakao', emoji: '🫘' },
 ];
 export const MATERIAL_IDS: MaterialId[] = MATERIALS.map((m) => m.id);
 export const MATERIAL_EMOJI: Record<MaterialId, string> = Object.fromEntries(MATERIALS.map((m) => [m.id, m.emoji])) as Record<
@@ -20,11 +22,12 @@ export const PRICE_MODES: Record<PriceMode, number> = { sale: 1, normal: 2, shor
 export const PRICE_MODE_ORDER: PriceMode[] = ['sale', 'normal', 'shortage'];
 
 export const BASE_PRICES: Record<ShopItemId, number> = {
-  susu: 2,
-  kakao: 2,
   tepung: 2,
+  telur: 2,
+  susu: 2,
   gula: 2,
-  keju: 2,
+  mentega: 2,
+  kakao: 2,
   bundle: 5,
   recipeGacha: 3,
 };
@@ -35,76 +38,32 @@ export const SPECIAL_ITEMS: { id: 'bundle' | 'recipeGacha'; emoji: string }[] = 
 ];
 
 export const DESSERT_EMOJI: Record<DessertId, string> = {
-  milkChoco: '🍬',
-  butterCookie: '🍪',
-  bigChocoBar: '🍫',
-  cookieBox: '🥨',
-  royalCake: '🎂',
+  boluMini: '🍰',
+  waferKrim: '🧇',
+  cokelatBatang: '🍫',
+  biskuitMentega: '🍪',
+  kueSpesial: '🎂',
 };
 
-export type IngredientQty = number | 'tier2Need';
+/** 'gradeNeed' = material cards per ingredient for the class (grade 4: 1, grade 6: 2). */
+export type IngredientQty = number | 'gradeNeed';
 export type Ingredient =
   | { kind: 'material'; id: MaterialId; qty: IngredientQty }
   | { kind: 'dessert'; id: DessertId; qty: IngredientQty };
 
 export interface Recipe {
   id: DessertId;
-  tier: 1 | 2 | 3;
+  tier: 2 | 3;
   ingredients: Ingredient[];
-  recipeCard: 'normal' | 'legendary';
-  reward: 'mini' | 'medium' | 'royal';
 }
 
+const mat = (id: MaterialId): Ingredient => ({ kind: 'material', id, qty: 'gradeNeed' });
+const snack = (id: DessertId): Ingredient => ({ kind: 'dessert', id, qty: 1 });
+
 export const RECIPES: Recipe[] = [
-  {
-    id: 'milkChoco',
-    tier: 1,
-    ingredients: [
-      { kind: 'material', id: 'susu', qty: 1 },
-      { kind: 'material', id: 'kakao', qty: 1 },
-    ],
-    recipeCard: 'normal',
-    reward: 'mini',
-  },
-  {
-    id: 'butterCookie',
-    tier: 1,
-    ingredients: [
-      { kind: 'material', id: 'tepung', qty: 1 },
-      { kind: 'material', id: 'gula', qty: 1 },
-    ],
-    recipeCard: 'normal',
-    reward: 'mini',
-  },
-  {
-    id: 'bigChocoBar',
-    tier: 2,
-    ingredients: [
-      { kind: 'dessert', id: 'milkChoco', qty: 'tier2Need' },
-      { kind: 'material', id: 'susu', qty: 1 },
-    ],
-    recipeCard: 'normal',
-    reward: 'medium',
-  },
-  {
-    id: 'cookieBox',
-    tier: 2,
-    ingredients: [
-      { kind: 'dessert', id: 'butterCookie', qty: 'tier2Need' },
-      { kind: 'material', id: 'kakao', qty: 2 },
-    ],
-    recipeCard: 'normal',
-    reward: 'medium',
-  },
-  {
-    id: 'royalCake',
-    tier: 3,
-    ingredients: [
-      { kind: 'dessert', id: 'bigChocoBar', qty: 1 },
-      { kind: 'dessert', id: 'cookieBox', qty: 1 },
-      { kind: 'material', id: 'keju', qty: 2 },
-    ],
-    recipeCard: 'legendary',
-    reward: 'royal',
-  },
+  { id: 'boluMini', tier: 2, ingredients: [mat('tepung'), mat('telur')] },
+  { id: 'waferKrim', tier: 2, ingredients: [mat('susu'), mat('gula')] },
+  { id: 'cokelatBatang', tier: 2, ingredients: [mat('kakao'), mat('susu')] },
+  { id: 'biskuitMentega', tier: 2, ingredients: [mat('mentega'), mat('tepung')] },
+  { id: 'kueSpesial', tier: 3, ingredients: [snack('boluMini'), snack('waferKrim'), snack('cokelatBatang'), snack('biskuitMentega')] },
 ];

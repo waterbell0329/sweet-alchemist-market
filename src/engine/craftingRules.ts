@@ -16,7 +16,7 @@ export function resolveRecipe(recipe: Recipe, grade: Grade): ResolvedRecipe {
     ...recipe,
     ingredients: recipe.ingredients.map((ing) => ({
       ...ing,
-      qty: ing.qty === 'tier2Need' ? tier2Need(grade) : ing.qty,
+      qty: ing.qty === 'gradeNeed' ? tier2Need(grade) : ing.qty,
     })) as ResolvedIngredient[],
   };
 }
@@ -32,5 +32,4 @@ export const RECIPE_RULES = {
   halfRecipes: false,
   tradeable: true,
   physicalCardRequired: true,
-  legendaryRequiredForTier: 3,
 } as const;
