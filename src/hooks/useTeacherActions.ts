@@ -29,10 +29,6 @@ export function useTeacherActions() {
       },
       reset() {
         if (lockedGuard()) return;
-        if (st().spinState.status === 'spinning') {
-          st().toast('err_resetDuringSpin', undefined, 'danger');
-          return;
-        }
         st().askConfirm({
           titleKey: 'confirmReset1_title',
           bodyKey: 'confirmReset1_body',
@@ -46,11 +42,7 @@ export function useTeacherActions() {
         const s = st();
         if (s.grade === g) return;
         if (lockedGuard()) return;
-        if (s.spinState.status === 'spinning') {
-          s.toast('err_gradeDuringSpin', undefined, 'danger');
-          return;
-        }
-        if (!s.started && s.draws.length === 0) {
+        if (!s.started) {
           s.setGrade(g);
           return;
         }

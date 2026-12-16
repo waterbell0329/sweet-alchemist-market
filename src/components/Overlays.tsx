@@ -85,14 +85,13 @@ const SHORTCUTS: [string, TKey][] = [
   ['Space', 'sc_space'],
   ['+ / −', 'sc_plusminus'],
   ['N', 'sc_n'],
-  ['S', 'sc_s'],
   ['Enter', 'sc_enter'],
   ['L', 'sc_l'],
   ['M', 'sc_m'],
   ['F', 'sc_f'],
   ['H', 'sc_h'],
   ['T', 'sc_t'],
-  ['1 · 2 · 3', 'sc_screens'],
+  ['1 · 2', 'sc_screens'],
   ['[ / ]', 'sc_zoom'],
 ];
 

@@ -1,30 +1,24 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { BellRing, Clock, Siren, Store, Trophy } from 'lucide-react';
-import { NEWS_BY_ID, SCHEDULE } from '../data/events';
-import { PHASE_AT, ROUND_SCHEDULE } from '../data/gameConfig';
+import { BellRing, Clock, Store, Trophy } from 'lucide-react';
+import { SCHEDULE } from '../data/events';
+import { PHASE_AT } from '../data/gameConfig';
 import { nextUpcomingEvent } from '../engine/eventScheduler';
 import { sound, type SoundName } from '../engine/soundEngine';
 import { formatSec } from '../engine/timerEngine';
-import { getAppStore, isTaskNotice, useGame } from '../store/gameStore';
+import { getAppStore, useGame } from '../store/gameStore';
 import { useT, type BiText } from '../hooks/useT';
 import { translate, type Lang, type TKey } from '../i18n';
 import type { Notice } from '../store/types';
-import { eventName, newsDescKey, newsTitleKey } from '../utils/eventText';
-import { NewsChanges } from './BreakingNewsModal';
-import { fireConfetti } from './GachaResultModal';
+import { eventName } from '../utils/eventText';
+import { fireConfetti } from '../utils/confetti';
 import { Bi, Btn, Overlay } from './ui';
 
-export const SOUND_FOR: Record<string, SoundName> = {
-  news: 'news',
-  roundClose: 'siren',
-  roundDraw: 'alert',
-  'phase:market': 'fanfare',
-  'phase:lastCall': 'siren',
-  'phase:closed': 'marketClosed',
-  'phase:end': 'awards',
+const SOUND_FOR: Record<Notice['phase'], SoundName> = {
+  market: 'fanfare',
+  lastCall: 'siren',
+  closed: 'marketClosed',
+  end: 'awards',
 };
-
-export const kindKey = (n: Notice) => (n.kind === 'phase' ? `phase:${n.phase}` : n.kind);
 
 /** Information-only cards close themselves after this long; cards with a job for the teacher wait. */
 const AUTO_MS = 12000;
@@ -55,15 +49,12 @@ const nextUpBi = (sec: number): BiText | null => {
 };
 
 /**
- * Every scheduled moment appears as one big card with the next step as its main button.
- * Info cards (market open, news, last call, closed) close on their own; a round close waits for the
- * teacher ([later] parks it in the bottom TaskStrip); a draw time opens the full-screen gacha directly. Moments the clock jumped over are not replayed.
+ * Each scheduled moment (market open, last call, market closed, game end) appears as one big card with
+ * the next step as its main button. Info cards close on their own; the end card waits for the teacher.
+ * Moments the clock jumped over are not replayed.
  */
 export function NoticeHost() {
-  // Draw times never wait in line for a card: they open the full-screen gacha (effect below).
-  const head = useGame((s) => s.notices.find((n) => n.kind !== 'roundDraw' && !(isTaskNotice(n) && n.skipped)) ?? null);
-  const liveDraw = useGame((s) => s.notices.find((n) => n.kind === 'roundDraw' && !n.skipped) ?? null);
-  const spinBusy = useGame((s) => s.spinState.status !== 'idle');
+  const head = useGame((s) => s.notices[0] ?? null);
   const snoozed = useGame((s) => s.snoozedNotice);
   const awardShowing = useGame((s) => s.awardShowing);
   const ack = useGame((s) => s.acknowledgeNotice);
@@ -71,9 +62,9 @@ export function NoticeHost() {
   const lastSound = useRef<string | null>(null);
   const { t } = useT();
 
-  const isEnd = head?.kind === 'phase' && head.phase === 'end';
-  const stale = !!head && head.skipped && !isTaskNotice(head) && !isEnd;
-  const visible = !!head && !stale && !spinBusy && snoozed !== head.uid && !awardShowing;
+  const isEnd = head?.phase === 'end';
+  const stale = !!head && head.skipped && !isEnd;
+  const visible = !!head && !stale && snoozed !== head.uid && !awardShowing;
   const uid = head?.uid;
   const card = visible && head ? buildCard(head, sec) : null;
   const auto = !!card?.auto;
@@ -85,18 +76,9 @@ export function NoticeHost() {
   useEffect(() => {
     if (!visible || !head || lastSound.current === head.uid) return;
     lastSound.current = head.uid;
-    sound.play(SOUND_FOR[kindKey(head)] ?? 'alert');
-    if (head.kind === 'phase' && head.phase === 'market' && !head.skipped) fireConfetti('normal');
+    sound.play(SOUND_FOR[head.phase]);
+    if (head.phase === 'market' && !head.skipped) fireConfetti('normal');
   }, [visible, head]);
-
-  // Draw time: bring the gacha machine in full screen with this round selected. A card that is due at
-  // the same second (e.g. the next round closing) still shows on top of it.
-  const drawUid = liveDraw?.uid;
-  useEffect(() => {
-    if (!drawUid || spinBusy || awardShowing) return;
-    sound.play('alert');
-    ack(drawUid, 'gotoGacha');
-  }, [drawUid, spinBusy, awardShowing, ack]);
 
   useEffect(() => {
     if (!visible || !uid || !auto) return;
@@ -164,48 +146,12 @@ export function NoticeHost() {
 function buildCard(n: Notice, sec: number): Card {
   const s = () => getAppStore().getState();
   const done = () => s().acknowledgeNotice(n.uid);
-  const later: Step = { label: 'deferToStrip', run: () => s().deferNotice(n.uid) };
   const body = (k: TKey, extra?: ReactNode) => (
     <div className="flex flex-col items-center gap-5">
       <Bi k={k} size="xl" px={[36, 20]} weight={600} className="items-center" />
       {extra}
     </div>
   );
-
-  switch (n.kind) {
-    case 'news': {
-      const def = NEWS_BY_ID[n.newsId!];
-      return {
-        tone: def.tone === 'danger' ? 'coral' : 'gold',
-        icon: <span aria-hidden>{def.emoji}</span>,
-        title: newsTitleKey(def.id),
-        body: body(newsDescKey(def.id), <NewsChanges notice={n} />),
-        primary: { label: 'go_market', run: () => (s().setScreen('market'), done()) },
-        auto: true,
-      };
-    }
-    case 'roundClose': {
-      const cfg = ROUND_SCHEDULE[n.round! - 1];
-      return {
-        tone: 'coral',
-        hazard: true,
-        icon: <Siren size={80} strokeWidth={2.4} />,
-        title: 'notice_roundClose_title',
-        titleParams: { round: n.round! },
-        body: body(
-          'notice_roundClose_body',
-          <span className="border-4 border-black bg-gold px-5 py-2 text-black">
-            <Bi k="drawOpensIn" p={{ round: n.round!, time: formatSec(Math.max(0, sec - cfg.draw)) }} size="lg" px={[30, 16]} weight={700} inline />
-          </span>,
-        ),
-        primary: { label: 'notice_roundClose_btn', run: done },
-        secondary: later,
-        auto: false,
-      };
-    }
-    default:
-      break;
-  }
 
   switch (n.phase) {
     case 'market':
@@ -253,7 +199,7 @@ function buildCard(n: Notice, sec: number): Card {
         secondary: { label: 'openAwards', run: () => s().acknowledgeNotice(n.uid, 'openAwards') },
         auto: true,
       };
-    default:
+    case 'end':
       return {
         tone: 'gold',
         icon: <Trophy size={80} strokeWidth={2.4} />,

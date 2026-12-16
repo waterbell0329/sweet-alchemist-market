@@ -1,6 +1,5 @@
-import { FlaskConical, Landmark, Minus, Plus, Store } from 'lucide-react';
-import { LAYOUT, ROUND_SCHEDULE, UI_SCALES } from '../data/gameConfig';
-import { canDraw, roundStatus } from '../engine/investmentEngine';
+import { FlaskConical, Minus, Plus, Store } from 'lucide-react';
+import { LAYOUT, UI_SCALES } from '../data/gameConfig';
 import { useGame, type Screen } from '../store/gameStore';
 import { useT } from '../hooks/useT';
 import type { TKey } from '../i18n';
@@ -9,20 +8,15 @@ import { Bi } from './ui';
 const TABS: { id: Screen; k: TKey; icon: typeof Store; key: string }[] = [
   { id: 'market', k: 'tabMarket', icon: Store, key: '1' },
   { id: 'craft', k: 'tabCraft', icon: FlaskConical, key: '2' },
-  { id: 'invest', k: 'tabInvest', icon: Landmark, key: '3' },
 ];
 
 /** Left menu: one button per screen, plus the content-size control for far-away seats. */
 export function SideNav() {
   const screen = useGame((s) => s.screen);
   const setScreen = useGame((s) => s.setScreen);
-  const sec = useGame((s) => s.sec);
-  const rounds = useGame((s) => s.rounds);
   const uiScale = useGame((s) => s.uiScale);
   const stepScale = useGame((s) => s.stepScale);
   const { t } = useT();
-  // Nudge the teacher toward the bank when a draw is waiting.
-  const drawReady = ROUND_SCHEDULE.some((c, i) => canDraw(roundStatus(c, sec, rounds[i])));
   const i = UI_SCALES.indexOf(uiScale);
 
   return (
@@ -42,7 +36,7 @@ export function SideNav() {
               aria-selected={on}
               aria-keyshortcuts={key}
               onClick={() => setScreen(id)}
-              className={`btn focus-ring relative flex-1 flex-col !gap-2 px-1 ${on ? 'btn-gold' : 'btn-choco'} ${id === 'invest' && drawReady && !on ? 'ping-ring' : ''}`}
+              className={`btn focus-ring relative flex-1 flex-col !gap-2 px-1 ${on ? 'btn-gold' : 'btn-choco'}`}
             >
               <Icon size={48} strokeWidth={2.4} />
               <Bi k={k} size="md" px={[24, 15]} weight={700} className="items-center text-center leading-tight" />

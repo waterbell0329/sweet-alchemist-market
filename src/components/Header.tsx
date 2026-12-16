@@ -9,7 +9,6 @@ import {
   LockOpen,
   Maximize,
   Minimize,
-  Newspaper,
   Trophy,
   Volume2,
   VolumeX,
@@ -80,8 +79,6 @@ export function Header({ audio }: { audio: AudioStatus }) {
   const togglePresentation = useGame((s) => s.togglePresentation);
   const locked = useGame((s) => s.locked);
   const queue = useGame((s) => s.notices.length);
-  const newsMenuOpen = useGame((s) => s.newsMenuOpen);
-  const setNewsMenu = useGame((s) => s.setNewsMenu);
   const setTutorial = useGame((s) => s.setTutorial);
   const view = useGame((s) => s.view);
   const setView = useGame((s) => s.setView);
@@ -165,9 +162,6 @@ export function Header({ audio }: { audio: AudioStatus }) {
             <>
               <IconBtn label={t('tutorial')} onClick={() => setTutorial({ open: true })} shortcut="T">
                 <BookOpen size={24} strokeWidth={2.5} />
-              </IconBtn>
-              <IconBtn label={t('newsMenu')} onClick={() => setNewsMenu(!newsMenuOpen)} active={newsMenuOpen} disabled={locked || sec <= 600}>
-                <Newspaper size={24} strokeWidth={2.5} />
               </IconBtn>
               <IconBtn label={t('pendingQueue', { count: queue })} onClick={() => snoozeNotice(null)} badge={queue} disabled={queue === 0}>
                 <Bell size={24} strokeWidth={2.5} />

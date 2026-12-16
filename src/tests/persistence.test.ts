@@ -13,8 +13,6 @@ describe('persistence validation', () => {
       lang: 'fr',
       grade: 5,
       timer: { running: 'yes' },
-      rounds: [{ mode: 'weird', individual: { abc: 1, '3': 'x' } }],
-      draws: [{ uid: 'bad' }],
       manualPrices: { susu: 'free', kakao: 'sale' },
       awards: { master: 42 },
       tutorial: { open: true, slide: 99 },
@@ -22,14 +20,11 @@ describe('persistence validation', () => {
     });
     expect(g.uiScale).toBe(1);
     expect(sanitize({ schema: 1, uiScale: 1.3 }).uiScale).toBe(1.3);
-    expect(sanitize({ schema: 1, tutorial: { open: true, slide: 9 } }).tutorial.slide).toBe(9);
-    expect(sanitize({ schema: 1, tutorial: { open: true, slide: 10 } }).tutorial.slide).toBe(0);
+    expect(sanitize({ schema: 1, tutorial: { open: true, slide: 7 } }).tutorial.slide).toBe(7);
+    expect(sanitize({ schema: 1, tutorial: { open: true, slide: 8 } }).tutorial.slide).toBe(0);
     expect(g.lang).toBe('both');
     expect(g.grade).toBe(4);
     expect(g.timer.anchorRemainingMs).toBe(4_500_000);
-    expect(g.rounds).toHaveLength(5);
-    expect(g.rounds[0]).toMatchObject({ mode: 'index', individual: { '3': 'x' } });
-    expect(g.draws).toEqual([]);
     expect(g.manualPrices.susu).toBe('normal');
     expect(g.manualPrices.kakao).toBe('sale');
     expect(g.awards.master).toBe('');

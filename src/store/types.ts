@@ -1,54 +1,24 @@
 import type { Grade, UiScale } from '../data/gameConfig';
-import type { NewsId, PhaseEventKind } from '../data/events';
-import type { OutcomeId } from '../data/investments';
+import type { PhaseEventKind } from '../data/events';
 import type { ShopItemId } from '../data/recipes';
-import type { RoundProgress } from '../engine/investmentEngine';
-import type { ActiveNews, ManualPrices, Trend } from '../engine/marketEngine';
+import type { ManualPrices, Trend } from '../engine/marketEngine';
 import type { TimerState } from '../engine/timerEngine';
 import type { LangMode, Params, TKey } from '../i18n';
 
 export interface Notice {
   uid: string;
-  kind: 'phase' | 'roundClose' | 'roundDraw' | 'news';
-  phase?: PhaseEventKind;
-  round?: number;
-  newsId?: NewsId;
-  activeUid?: string;
+  kind: 'phase';
+  phase: PhaseEventKind;
   /** Game second (remaining) of the scheduled moment. */
   atSec: number;
   /** True when the clock jumped over the moment instead of running through it. */
   skipped: boolean;
-  manual?: boolean;
 }
 
-export interface DrawRecord {
-  uid: string;
-  round: number;
-  mode: 'index' | 'individual';
-  studentNumber: number | null;
-  investmentGold: number;
-  outcomeId: OutcomeId;
-  roll: number;
-  payoutCoins: number;
-  timestamp: number;
-  atSec: number;
-  voided: boolean;
-}
+export type LogEntry = { uid: string; kind: 'event'; eventId: string; atSec: number };
 
-export type LogEntry =
-  | { uid: string; kind: 'event'; eventId: string; atSec: number }
-  | { uid: string; kind: 'draw'; recordId: string; atSec: number }
-  | { uid: string; kind: 'news' | 'newsEnd' | 'newsCancel'; newsId: NewsId; atSec: number };
-
-export type AwardId = 'master' | 'investor' | 'merchant' | 'negotiator';
-export const AWARD_IDS: AwardId[] = ['master', 'investor', 'merchant', 'negotiator'];
-
-export interface SpinState {
-  status: 'idle' | 'spinning' | 'revealed';
-  recordId: string | null;
-  /** Re-showing an earlier result: no sound, no confetti, no auto-advance. */
-  review: boolean;
-}
+export type AwardId = 'master' | 'merchant' | 'negotiator';
+export const AWARD_IDS: AwardId[] = ['master', 'merchant', 'negotiator'];
 
 export interface PersistedGame {
   schema: 1;
@@ -62,15 +32,8 @@ export interface PersistedGame {
   executed: string[];
   notices: Notice[];
   manualPrices: ManualPrices;
-  activeNews: ActiveNews[];
-  newsSeq: number;
   priceMemory: Record<ShopItemId, number>;
   trends: Record<ShopItemId, Trend>;
-  rounds: RoundProgress[];
-  draws: DrawRecord[];
-  spinState: SpinState;
-  selectedRound: number | null;
-  gachaInput: { student: number; gold: number };
   tutorial: { open: boolean; slide: number };
   awards: Record<AwardId, string>;
   awardsRevealed: AwardId[];

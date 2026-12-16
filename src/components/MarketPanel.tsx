@@ -9,10 +9,9 @@ import { Bi, Coin, PanelTitle } from './ui';
 
 export function MarketPanel() {
   const manual = useGame((s) => s.manualPrices);
-  const active = useGame((s) => s.activeNews);
   const trends = useGame((s) => s.trends);
   const closed = useGame((s) => s.sec <= 600);
-  const prices = useMemo(() => allPrices(manual, active), [manual, active]);
+  const prices = useMemo(() => allPrices(manual), [manual]);
 
   return (
     <section className="panel flex h-full flex-col overflow-hidden" aria-label="shop">

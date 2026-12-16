@@ -5,12 +5,11 @@ import { useGame } from '../store/gameStore';
 import { useT } from '../hooks/useT';
 import { AWARD_IDS, type AwardId } from '../store/types';
 import type { TKey } from '../i18n';
-import { fireConfetti } from './GachaResultModal';
+import { fireConfetti } from '../utils/confetti';
 import { Bi, Btn, Overlay } from './ui';
 
 const AWARD_META: Record<AwardId, { emoji: string; color: string }> = {
   master: { emoji: '🏆', color: '#FFD700' },
-  investor: { emoji: '👑', color: '#E8954A' },
   merchant: { emoji: '💰', color: '#10B981' },
   negotiator: { emoji: '🤝', color: '#E2E8F0' },
 };

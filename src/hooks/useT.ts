@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useGame } from '../store/gameStore';
 import { primaryLang, translate, type Lang, type LangMode, type Params, type TKey } from '../i18n';
-import { splitCoins } from '../engine/investmentEngine';
 
 export interface BiText {
   id: string;
@@ -21,15 +20,6 @@ export function biText(key: TKey, params?: Params, keyParams?: Record<string, TK
     id: translate('id', key, resolveParams('id', params, keyParams)),
     ko: translate('ko', key, resolveParams('ko', params, keyParams)),
   };
-}
-
-/** "2 koin emas + 1 koin perak" built as a whole phrase in each language. */
-export function coinPhrase(lang: Lang, total: number): string {
-  const { gold, silver } = splitCoins(total);
-  const parts: string[] = [];
-  if (gold > 0) parts.push(translate(lang, 'coinGold', { count: gold }));
-  if (silver > 0 || gold === 0) parts.push(translate(lang, 'coinSilver', { count: silver }));
-  return parts.join(translate(lang, 'coinJoin'));
 }
 
 export function useT() {

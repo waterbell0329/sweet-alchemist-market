@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RECIPE_RULES, recipesForGrade, tier2Need } from '../engine/craftingRules';
-import { GRADES } from '../data/gameConfig';
+import { COINS, GRADES, STARTER_PACK } from '../data/gameConfig';
 
 describe('crafting rules', () => {
   it('tier 2 needs 2 mini snacks in grade 4 and 3 in grade 6', () => {
@@ -30,8 +30,11 @@ describe('crafting rules', () => {
     expect(RECIPE_RULES.consumedOnUse).toBe(false);
   });
 
-  it('starter pack split is integral and adds up', () => {
-    expect(GRADES[4].rich + GRADES[4].technician).toBe(22);
-    expect(GRADES[6].rich + GRADES[6].technician).toBe(30);
+  it('everyone gets the same starter pack: 1 gold + 1 silver = 6 coins, 1 material, no recipe', () => {
+    expect(STARTER_PACK.gold * COINS.gold.value + STARTER_PACK.silver * COINS.silver.value).toBe(STARTER_PACK.total);
+    expect(STARTER_PACK).toMatchObject({ gold: 1, silver: 1, total: 6, materials: 1, recipes: 0 });
+    // the coin stock covers the largest class
+    expect(STARTER_PACK.gold * GRADES[6].students).toBeLessThanOrEqual(COINS.gold.stock);
+    expect(STARTER_PACK.silver * GRADES[6].students).toBeLessThanOrEqual(COINS.silver.stock);
   });
 });
