@@ -8,3 +8,6 @@ dist/
 
 # copy of dist-single/index.html prepared for sending by chat
 share/
+
+# unrelated personal coursework kept in this folder; never publish
+report/
