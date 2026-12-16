@@ -25,7 +25,7 @@ function TierLabel({ tier, rewardKey, children }: { tier: 1 | 2 | 3; rewardKey: 
 const FIXED_H = 188; // title + padding + banner + gaps
 const LABEL_W = 294; // tier label + gap
 const T12_EXTRA = 324; // card padding, gaps, operators and a minimum name width beside 4 slots
-const T3_EXTRA = 428; // same for the 5-slot royal recipe
+const T3_EXTRA = 455; // same for the 6-slot special cake recipe
 
 /** w/h: logical size of the screen (already divided by the content zoom). */
 export function CraftingTree({ w, h }: { w: number; h: number }) {
@@ -39,8 +39,7 @@ export function CraftingTree({ w, h }: { w: number; h: number }) {
   const slot = fit(Math.min(80, rowH - 40, (cardW - T12_EXTRA) / 4));
   // Very short rows (largest size + task strip) get a one-line ingredient caption.
   const captionLines = rowH < 130 ? 1 : 2;
-  const slot3 = fit(Math.min(80, rowH - 64, (area - T3_EXTRA) / 5));
-  const t1 = recipes.filter((r) => r.tier === 1);
+  const slot3 = fit(Math.min(80, rowH - 64, (area - T3_EXTRA) / 6));
   const t2 = recipes.filter((r) => r.tier === 2);
   const t3 = recipes.filter((r) => r.tier === 3);
 
@@ -67,31 +66,21 @@ export function CraftingTree({ w, h }: { w: number; h: number }) {
           </span>
         </div>
 
-        <div className="flex min-h-0 flex-1 items-center gap-[14px]">
-          <TierLabel tier={1} rewardKey="reward_mini" />
-          <div className="grid flex-1 grid-cols-2 gap-[14px]">
-            {t1.map((r) => (
-              <RecipeCard key={r.id} recipe={r} slot={slot} captionLines={captionLines} />
-            ))}
-          </div>
-        </div>
-        <div className="flex min-h-0 flex-1 items-center gap-[14px]">
-          <TierLabel tier={2} rewardKey="reward_medium">
+        <div className="flex min-h-0 flex-[2] items-center gap-[14px]">
+          <TierLabel tier={2} rewardKey="reward_t2">
             <span className="flex w-fit items-center gap-2 border-2 border-black bg-caramel px-2 py-[2px] text-black">
               <span className="font-pixel text-[13px]">×{tier2Need(grade)}</span>
               <Bi k="tier2Need" p={{ grade, count: tier2Need(grade) }} size="xs" px={[14, 11]} weight={700} />
             </span>
-            {/* The return-rule reminder only fits when rows are tall (smaller sizes); the tutorial also covers it. */}
-            {rowH >= 185 && <Bi k="tier2Return" size="xs" px={[12, 10]} className="text-cream/70" weight={500} />}
           </TierLabel>
-          <div className="grid flex-1 grid-cols-2 gap-[14px]">
+          <div className="grid h-full flex-1 grid-cols-2 grid-rows-2 items-center gap-[14px]">
             {t2.map((r) => (
               <RecipeCard key={r.id} recipe={r} slot={slot} captionLines={captionLines} />
             ))}
           </div>
         </div>
         <div className="flex min-h-0 flex-1 items-center gap-[14px]">
-          <TierLabel tier={3} rewardKey="reward_royal" />
+          <TierLabel tier={3} rewardKey="reward_t3" />
           <div className="flex-1 pt-[24px]">
             {t3.map((r) => (
               <RecipeCard key={r.id} recipe={r} slot={slot3} captionLines={captionLines} />

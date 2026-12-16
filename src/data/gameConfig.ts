@@ -10,8 +10,8 @@ export const GAME_DURATION_MS = GAME_DURATION_SEC * 1000;
 
 export type Grade = 4 | 6;
 export const GRADES: Record<Grade, { students: number; tier2Need: number }> = {
-  4: { students: 22, tier2Need: 2 },
-  6: { students: 30, tier2Need: 3 },
+  4: { students: 22, tier2Need: 1 },
+  6: { students: 30, tier2Need: 2 },
 };
 
 export const COINS = {
